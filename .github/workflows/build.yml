@@ -21,6 +21,9 @@ jobs:
         with:
           node-version: 26
 
+      - name: Verify GitHub Actions pins
+        run: node scripts/check-action-pins.js
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
