@@ -144,6 +144,9 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
+Dependabot の `security` ラベル付き PR を既定ブランチにマージすると、バージョンのパッチ番号を更新し、タグと Release を自動作成します。通常の依存関係更新は対象外です。既定ブランチへの GitHub Actions の push が許可されている必要があります。ワークフロー失敗時は Actions のログを確認してください。
+
+
 ---
 
 ## トラブルシューティング
