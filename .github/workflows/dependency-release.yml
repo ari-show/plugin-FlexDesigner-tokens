@@ -1,8 +1,7 @@
 name: Release dependency updates
 
 on:
-  pull_request_target:
-    types: [closed]
+  push:
 
 permissions:
   contents: read
@@ -13,21 +12,36 @@ concurrency:
 
 jobs:
   release:
-    if: >-
-      github.event.pull_request.merged == true &&
-      github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     permissions:
       contents: write
       actions: write
+      pull-requests: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Identify merged Dependabot pull request
+        id: dependency
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          matches=$(gh api --paginate "repos/${REPOSITORY}/commits/${COMMIT}/pulls" \
+            --jq '[.[] | select(.merged_at != null and .merge_commit_sha == env.COMMIT and .user.login == "dependabot[bot]" and .base.ref == env.DEFAULT_BRANCH)] | length')
+          if [ "$matches" != "0" ]; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.dependency.outputs.merged == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.repository.default_branch }}
           fetch-depth: 0
 
       - name: Update version and create tag
+        if: steps.dependency.outputs.merged == 'true'
         id: version
         env:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -46,6 +60,7 @@ jobs:
       # GITHUB_TOKEN pushes do not trigger push workflows; start the existing
       # build explicitly so the tag still produces release artifacts.
       - name: Start release workflow
+        if: steps.dependency.outputs.merged == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.version.outputs.tag }}
