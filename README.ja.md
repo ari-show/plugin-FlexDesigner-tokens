@@ -144,7 +144,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-Dependabot の依存関係更新 PR を既定ブランチにマージすると、バージョンのパッチ番号を更新し、タグと Release を自動作成します。既定ブランチへの GitHub Actions の push が許可されている必要があります。ワークフロー失敗時は Actions のログを確認してください。
+Dependabot の依存関係更新 PR を既定ブランチにマージすると、パッチ番号を更新する PR が作成されます。この PR をマージすると、タグと Release が自動作成されます。GitHub App の認証情報とタグルールの bypass 設定が必要です。失敗時や過去の更新をリリースする場合は、Actions の Release dependency updates を手動実行できます。
 
 
 ---
