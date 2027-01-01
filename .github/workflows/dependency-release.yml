@@ -1,4 +1,4 @@
-name: Release security updates
+name: Release dependency updates
 
 on:
   pull_request_target:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: security-release
+  group: dependency-release
   cancel-in-progress: false
 
 jobs:
@@ -16,8 +16,7 @@ jobs:
     if: >-
       github.event.pull_request.merged == true &&
       github.event.pull_request.base.ref == github.event.repository.default_branch &&
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
-      contains(github.event.pull_request.labels.*.name, 'security')
+      github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -36,7 +35,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          node scripts/bump-security-version.js
+          node scripts/bump-dependency-version.js
           VERSION=$(node -p "require('./package.json').version")
           git add package.json package-lock.json com.arishow.aitokens.plugin/manifest.json
           git commit -m "chore: release v${VERSION}"

@@ -144,7 +144,7 @@ git tag v1.0.1
 git push origin v1.0.1
 ```
 
-When a Dependabot PR with the `security` label is merged into the default branch, GitHub Actions increments the patch version and creates a tag and release. Regular dependency updates are excluded. GitHub Actions must be allowed to push to the default branch; check the Actions logs if the workflow fails.
+When a Dependabot dependency update PR is merged into the default branch, GitHub Actions increments the patch version and creates a tag and release. GitHub Actions must be allowed to push to the default branch; check the Actions logs if the workflow fails.
 
 
 ---
